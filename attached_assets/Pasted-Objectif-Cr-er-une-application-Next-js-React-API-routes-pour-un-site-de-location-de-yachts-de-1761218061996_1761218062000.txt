@@ -1,0 +1,204 @@
+Objectif :
+Créer une application Next.js (React + API routes) pour un site de location de yachts de luxe. Le site sera inspiré par Fraser Yachts, mais uniquement centré sur la location. Il doit inclure : gestion d’équipage, blog (front simple + admin local), paiement via PayPal (option : payer en totalité ou en 2 tranches), envoi d’email automatique après le premier paiement si l’utilisateur choisit le paiement en 2 tranches.
+
+Contraintes générales :
+
+Langages : Next.js (React), CSS (ou Tailwind si souhaité), JavaScript/Node côté serveur via API routes.
+
+Responsive : desktop / tablette / mobile.
+
+Style : luxe — palette blanc / bleu marine / gris clair, typographie Montserrat ou Playfair Display.
+
+Utiliser variables d’environnement pour toutes les clés (PAYPAL_CLIENT_ID, PAYPAL_SECRET, SENDGRID_API_KEY ou SMTP_*).
+
+Pour le dev : utiliser PayPal Sandbox.
+
+
+Structure de projet recommandée (Next.js) :
+
+/my-yacht-charter
+├─ /public
+│  └─ /assets/yachts/*.jpg
+├─ /data
+│  └─ yachts.js
+├─ /pages
+│  ├─ index.js
+│  ├─ /yachts/[id].js
+│  ├─ /blog/index.js
+│  ├─ /blog/[slug].js
+│  ├─ /api
+│  │  ├─ create-payment.js
+│  │  ├─ capture-payment.js
+│  │  ├─ confirm-second-payment.js
+│  │  ├─ webhook-paypal.js
+│  │  └─ send-email.js
+│  └─ _app.js
+├─ /components
+│  ├─ YachtCard.js
+│  ├─ ReservationModal.js
+│  ├─ Header.js
+│  └─ Footer.js
+├─ /styles
+│  └─ globals.css
+├─ package.json
+└─ README.md
+
+Données yachts (fichier /data/yachts.js) — copie exactement :
+
+const YACHTS = [
+  { id: 'navetta-52', name: 'Absolute Navetta 52', model: 'Navetta 52', length_m: 16, cabins: 3, capacity: 10, price_per_week: 22000, image: '/assets/yachts/absolute-navetta-52.jpg' },
+  { id: 'beneteau-flyer-gt-34', name: 'BENETEAU Flyer Gran Turismo 34', model: 'Flyer GT 34', length_m: 10.5, cabins: 1, capacity: 8, price_per_week: 9000, image: '/assets/yachts/beneteau-flyer-gt-34.jpg' },
+  { id: 'donzi-35-zfx', name: 'DONZI 35 ZFX', model: 'Donzi 35 ZFX', length_m: 10.7, cabins: 1, capacity: 8, price_per_week: 8500, image: '/assets/yachts/donzi-35-zfx.jpg' },
+  { id: 'ferretti-720', name: 'FERRETTI 720', model: 'Ferretti 720', length_m: 22, cabins: 4, capacity: 12, price_per_week: 65000, image: '/assets/yachts/ferretti-720.jpg' },
+  { id: 'ferretti-800', name: 'FERRETTI 800', model: 'Ferretti 800', length_m: 24, cabins: 5, capacity: 14, price_per_week: 78000, image: '/assets/yachts/ferretti-800.jpg' },
+  { id: 'pardo-endurance-60', name: 'PARDO ENDURANCE 60', model: 'Pardo Endurance 60', length_m: 18.5, cabins: 3, capacity: 10, price_per_week: 48000, image: '/assets/yachts/pardo-endurance-60.jpg' },
+  { id: 'prestige-680-fly', name: 'PRESTIGE 680 FLY', model: 'Prestige 680 Fly', length_m: 21, cabins: 4, capacity: 12, price_per_week: 72000, image: '/assets/yachts/prestige-680-fly.jpg' },
+  { id: 'sacs-rebel-47', name: 'SACS REBEL 47', model: 'SACS Rebel 47', length_m: 14.5, cabins: 2, capacity: 10, price_per_week: 26000, image: '/assets/yachts/sacs-rebel-47.jpg' },
+  { id: 'sacs-rebel-50-g', name: 'SACS REBEL 50 G', model: 'SACS Rebel 50 G', length_m: 15.5, cabins: 2, capacity: 12, price_per_week: 30000, image: '/assets/yachts/sacs-rebel-50-g.jpg' },
+  { id: 'saver-330-wa', name: 'SAVER 330 WA', model: 'Saver 330 WA', length_m: 9.9, cabins: 1, capacity: 7, price_per_week: 6000, image: '/assets/yachts/saver-330-wa.jpg' },
+  { id: 'sunseeker-predator-57', name: 'Sunseeker Predator 57', model: 'Predator 57', length_m: 17.6, cabins: 3, capacity: 10, price_per_week: 42000, image: '/assets/yachts/sunseeker-predator-57.jpg' },
+  { id: 'uniesse-42-open', name: 'UNIESSE 42 OPEN', model: 'Uniesse 42 Open', length_m: 13, cabins: 2, capacity: 10, price_per_week: 28000, image: '/assets/yachts/uniesse-42-open.jpg' }
+];
+
+export default YACHTS;
+
+Pages & composants (fonctionnalités clés) :
+
+Index (Accueil) : bannière héros, barre de recherche/filtres (destination, longueur, prix, type), section « Nos Yachts » (cards), section Destinations, Pourquoi nous choisir, contact rapide.
+
+Page Yacht ([id]) : fiche détaillée, galerie d’images, caractéristiques, section Gestion d’équipage (prénom/poste/photo placeholder pour Capitaine / Matelot / Hôtesse), bouton Réserver.
+
+ReservationModal : form (Nom, Email, Tel, dates, nombre personnes, option Paiement: « Payer en totalité » ou « Payer en 2 tranches »), rappel prix (total et montant 1ère tranche si choisi).
+
+Blog : liste d’articles (titre, extrait, image). Option admin local : formulaire pour ajouter article stocké en localStorage (pratique pour démo).
+
+Header / Footer : liens, réseaux sociaux, copyright.
+
+
+API routes Next.js (backend minimal via /pages/api) :
+
+1. POST /api/create-payment
+
+Reçoit { yachtId, name, email, phone, startDate, endDate, payOption }
+
+Crée une réservation temporaire (en mémoire ou dans un JSON file sous /data/reservations.json) et renvoie reservationId et montant attendu (total ou 1ère tranche).
+
+
+
+2. POST /api/capture-payment
+
+Reçoit { reservationId, paypalOrderId, amount } après capture côté client.
+
+(Option dev) vérifie la transaction via l’API PayPal (ou assume ok en sandbox).
+
+Met à jour la réservation : PAID si total payé, PARTIAL_PAID si 1ère tranche.
+
+Envoie email de confirmation (voir route send-email).
+
+
+
+3. POST /api/confirm-second-payment
+
+Capture la seconde tranche ; met à jour la réservation en PAID et envoie email final de confirmation.
+
+
+
+4. POST /api/webhook-paypal
+
+(Optionnel) pour recevoir notifications PayPal et valider paiements.
+
+
+
+5. POST /api/send-email
+
+Utiliser SendGrid ou Nodemailer (SMTP) pour envoyer emails (confirmation, reminders).
+
+
+
+
+Logique PayPal (frontend & API) :
+
+Intégrer PayPal JS SDK dans la page réservation avec ton PAYPAL_CLIENT_ID.
+
+Si payOption === 'full' → créer l’ordre PayPal pour le montant total via createOrder et capturer directement ; ensuite appeler /api/capture-payment avec les infos.
+
+Si payOption === '2-tranches' → calculer firstPayment = total * 0.5. Créer l’ordre PayPal pour firstPayment. Après capture, appeler /api/capture-payment. Le backend crée la réservation avec statut PARTIAL_PAID et envoie immédiatement un email :
+
+Sujet : Confirmation — 1er paiement reçu pour la réservation de {model}
+
+Corps (exemple) :
+
+Bonjour {name},
+
+Nous confirmons la réception du premier paiement (50%) pour la réservation du {model} du {startDate} au {endDate}.
+Numéro de réservation : {reservationId}
+Montant reçu : {amount}.
+
+Nous attendons la seconde partie du paiement pour finaliser la réservation.
+Vous pouvez payer la seconde tranche via ce lien : {link_to_pay_second_tranche}
+
+Cordialement,
+Ocean Luxe Charter
+
+
+Fournir un lien dans l’email menant à une page /pay/reservation/[reservationId] où le client pourra payer la 2e tranche via PayPal (ou via un bouton généré par /api/confirm-second-payment).
+
+
+Email & envoi :
+
+Recommander SendGrid (utilisable avec API key) ou Nodemailer + SMTP.
+
+Stocker clé dans process.env.SENDGRID_API_KEY ou SMTP_USER, SMTP_PASS.
+
+Exemple d’appel d’envoi d’email depuis /pages/api/send-email.js.
+
+
+Stockage / persistance (simple) :
+
+Pour un prototype : stocker les réservations dans un fichier JSON /data/reservations.json (CRUD simple via fs) ou en mémoire (attention reset au restart).
+
+Pour production : connecter une DB (Postgres / MongoDB) — instructions non obligatoires ici.
+
+
+Sécurité & variables d’environnement requises :
+
+NEXT_PUBLIC_PAYPAL_CLIENT_ID=your_paypal_client_id
+PAYPAL_CLIENT_SECRET=your_paypal_secret
+SENDGRID_API_KEY=your_sendgrid_key (ou SMTP_USER/SMTP_PASS)
+EMAIL_FROM=reservations@oceanluxecharter.com
+
+(Ne jamais committer ces clés — utiliser Replit secrets ou Vercel env vars.)
+
+Templates email (exemples) :
+
+first-payment-received (pour paiement 1/2) — voir texte ci-dessus.
+
+payment-complete (après paiement total ou 2e tranche) — confirmation finale + facture jointe (optionnel).
+
+
+Extras & suggestions :
+
+Page « Espace client » pour consulter réservation(s) et payer 2e tranche.
+
+Ajouter calendrier et vérification de disponibilité basique côté API.
+
+Ajouter logs PayPal et gestion d’erreurs robustes.
+
+Ajouter webhooks PayPal pour sécurité (reconcile entre capture & réservation).
+
+
+Livrables attendus (si tu veux que l’on code tout) :
+
+Code front-end Next.js (pages, composants, styles).
+
+/data/yachts.js (déjà fourni ici).
+
+API routes Next.js listées ci-dessus.
+
+README rapide : comment configurer env vars, tester en PayPal sandbox, lancer (npm install && npm run dev).
+
+Exemple de payloads cURL pour tester /api/capture-payment.
+
+
+
+---
