@@ -23,6 +23,7 @@ export default function YachtCard({ yacht }: YachtCardProps) {
             src={yacht.image}
             alt={yacht.name}
             fill
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             className="object-cover group-hover:scale-110 transition-transform duration-500"
           />
           <div className="absolute top-4 right-4 bg-luxury-gold text-white px-3 py-1 rounded-full text-sm font-semibold">

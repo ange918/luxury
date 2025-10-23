@@ -16,6 +16,7 @@ export default function HomePage() {
             src="/images/FERRETTI 800/ferretti-800.jpg"
             alt="Yacht de luxe"
             fill
+            sizes="100vw"
             className="object-cover brightness-50"
             priority
           />
@@ -132,6 +133,7 @@ export default function HomePage() {
                 src="/images/PRESTIGE 680 FLY/prestige-680-fly.jpg"
                 alt="Yacht de luxe"
                 fill
+                sizes="(max-width: 768px) 100vw, 50vw"
                 className="object-cover rounded-lg shadow-2xl"
               />
             </div>
